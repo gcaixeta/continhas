@@ -26,14 +26,20 @@ func generateMultiplication(d1, d2 int) (int, int) {
 // Gera uma divisão sem resto
 // Dividendo até 3 dígitos
 // Divisor até 2 dígitos
-func generateDivision() (int, int) {
-	divisor := rand.Intn(13-6+1) + 6
-	quotient := randomNumberWithDigits(2) // 1 ou 2 dígitos
+func generateDivision(usedDivisors map[int]bool) (int, int) {
+	divisor := 10
+
+	for divisor == 10 || usedDivisors[divisor] {
+		divisor = rand.Intn(13-6+1) + 6
+	}
+
+	usedDivisors[divisor] = true
+
+	quotient := randomNumberWithDigits(2)
 	dividend := divisor * quotient
 
 	// garante que o dividendo tenha no máximo 3 dígitos
 	for dividend > 999 {
-		divisor = randomNumberWithDigits(2)
 		quotient = randomNumberWithDigits(1)
 		dividend = divisor * quotient
 	}
@@ -44,15 +50,21 @@ func generateDivision() (int, int) {
 func main() {
 	rand.Seed(time.Now().UnixNano())
 
+	nMulti := 5
+	nDivisoes := 5
+
+	usedDivisors := make(map[int]bool)
+
 	fmt.Println("=== Multiplicações ===")
-	for i := 0; i < 5; i++ {
+	for range nMulti {
 		a, b := generateMultiplication(4, 2)
 		fmt.Printf("%d x %d = ______\n", a, b)
 	}
 
 	fmt.Println("\n=== Divisões (sem resto) ===")
-	for i := 0; i < 5; i++ {
-		dividend, divisor := generateDivision()
+	for range nDivisoes {
+		dividend, divisor := generateDivision(usedDivisors)
 		fmt.Printf("%d ÷ %d = ______\n", dividend, divisor)
 	}
 }
+
